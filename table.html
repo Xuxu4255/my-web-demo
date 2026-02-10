@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBTI和玄学属性数据库</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#1E90FF;color:#fff;font-family:Arial;padding:20px}
+  .container{max-width:1200px;margin:0 auto;background:#fff2;padding:20px;border-radius:12px}
+  h2{text-align:center;margin-bottom:20px}
+  .form-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+  input, select{padding:8px;border-radius:6px;border:none;min-width:120px}
+  button{padding:10px 20px;background:#fff;color:#1E90FF;border:none;border-radius:8px;margin:5px;cursor:pointer}
+  table{width:100%;background:#fff;color:#333;border-collapse:collapse;margin-top:20px;border-radius:8px;overflow:hidden}
+  th,td{border:1px solid #ddd;padding:8px;text-align:center;word-break:break-word}
+  th{background:#1E90FF;color:#fff}
+  .delete-btn{background:#ff4444;color:#fff;padding:5px 10px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>MBTI和玄学属性数据库（共享版）</h2>
+
+  <div class="form-row">
+    <input id="id" placeholder="ID（必选）" required>
+    <select id="gender" required>
+      <option value="">性别（必选）</option>
+      <option value="男">男</option>
+      <option value="女">女</option>
+      <option value="其他">其他</option>
+    </select>
+    <input id="rizhu" placeholder="日柱（必选）" required>
+    <input id="shenqiangruo" placeholder="身强弱（必选）" required>
+    <input id="xiyongshen" placeholder="喜用神（必选）" required>
+    <input id="jiyongshen" placeholder="忌用神（必选）" required>
+    <input id="wuxingzhuanwang" placeholder="五行专旺（必选）" required>
+    <input id="mbti" placeholder="MBTI（必选）" required>
+  </div>
+
+  <div class="form-row">
+    <input id="ziwei" placeholder="紫薇命宫配置（可选）">
+    <input id="xingzuo" placeholder="日月上升星座（可选）">
+    <input id="xuanyulingyu" placeholder="关注的玄学领域（可选）">
+    <input id="yewu" placeholder="希望up开设的业务（可选）">
+  </div>
+
+  <button onclick="addData()">添加数据</button>
+  <button onclick="loadData()">刷新数据</button>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>性别</th>
+        <th>日柱</th>
+        <th>身强弱</th>
+        <th>喜用神</th>
+        <th>忌用神</th>
+        <th>五行专旺</th>
+        <th>MBTI</th>
+        <th>紫薇命宫</th>
+        <th>日月上升星座</th>
+        <th>关注领域</th>
+        <th>希望业务</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody id="list"></tbody>
+  </table>
+</div>
+
+<script>
+// 原有云端接口保持不变
+const API = "https://tiny-crud.deno.dev/api/ziwei";
+
+// 加载所有数据
+async function loadData() {
+  try {
+    const res = await fetch(API);
+    const data = await res.json();
+    let html = "";
+    data.forEach(item => {
+      html += `<tr>
+        <td>${item.id || '-'}</td>
+        <td>${item.gender || '-'}</td>
+        <td>${item.rizhu || '-'}</td>
+        <td>${item.shenqiangruo || '-'}</td>
+        <td>${item.xiyongshen || '-'}</td>
+        <td>${item.jiyongshen || '-'}</td>
+        <td>${item.wuxingzhuanwang || '-'}</td>
+        <td>${item.mbti || '-'}</td>
+        <td>${item.ziwei || '-'}</td>
+        <td>${item.xingzuo || '-'}</td>
+        <td>${item.xuanyulingyu || '-'}</td>
+        <td>${item.yewu || '-'}</td>
+        <td><button class="delete-btn" onclick="del(${item.id})">删除</button></td>
+      </tr>`;
+    });
+    document.getElementById("list").innerHTML = html;
+  } catch (e) { alert("加载失败：" + e.message); }
+}
+
+// 添加数据（必选项校验）
+async function addData() {
+  const id = document.getElementById("id").value.trim();
+  const gender = document.getElementById("gender").value;
+  const rizhu = document.getElementById("rizhu").value.trim();
+  const shenqiangruo = document.getElementById("shenqiangruo").value.trim();
+  const xiyongshen = document.getElementById("xiyongshen").value.trim();
+  const jiyongshen = document.getElementById("jiyongshen").value.trim();
+  const wuxingzhuanwang = document.getElementById("wuxingzhuanwang").value.trim();
+  const mbti = document.getElementById("mbti").value.trim();
+
+  if (!id || !gender || !rizhu || !shenqiangruo || !xiyongshen || !jiyongshen || !wuxingzhuanwang || !mbti) {
+    alert("必选项（ID、性别、日柱、身强弱、喜用神、忌用神、五行专旺、MBTI）不能为空！");
+    return;
+  }
+
+  const data = {
+    id: id,
+    gender: gender,
+    rizhu: rizhu,
+    shenqiangruo: shenqiangruo,
+    xiyongshen: xiyongshen,
+    jiyongshen: jiyongshen,
+    wuxingzhuanwang: wuxingzhuanwang,
+    mbti: mbti,
+    ziwei: document.getElementById("ziwei").value.trim(),
+    xingzuo: document.getElementById("xingzuo").value.trim(),
+    xuanyulingyu: document.getElementById("xuanyulingyu").value.trim(),
+    yewu: document.getElementById("yewu").value.trim()
+  };
+
+  await fetch(API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+
+  loadData();
+  // 清空输入框
+  document.querySelectorAll("input, select").forEach(i => {
+    if (i.tagName === "SELECT") i.selectedIndex = 0;
+    else i.value = "";
+  });
+}
+
+// 删除数据
+async function del(id) {
+  if (!confirm("确定要删除这条数据吗？")) return;
+  await fetch(`${API}?id=${id}`, { method: "DELETE" });
+  loadData();
+}
+
+// 页面加载时自动刷新
+loadData();
+</script>
+</body>
+</html>
